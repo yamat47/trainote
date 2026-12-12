@@ -3,3 +3,10 @@
 allowBuilds:
   esbuild: true
   workerd: true
+# drizzle-kit 0.31.11, the newest stable release, asks for esbuild ^0.25.4 and, through the
+# deprecated @esbuild-kit loader, for ~0.18.20. Both ranges end below 0.28.1, the first release
+# without the open esbuild advisories, so Dependabot cannot write the update. Remove these when
+# drizzle-kit 1.0 is in, which depends on neither.
+overrides:
+  'drizzle-kit>esbuild': ^0.28.1
+  '@esbuild-kit/core-utils>esbuild': ^0.28.1
