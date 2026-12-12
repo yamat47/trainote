@@ -16,9 +16,6 @@ const preview: Preview = {
   parameters: {
     layout: 'fullscreen',
     backgrounds: { disable: true },
-    options: {
-      storySort: { order: ['Foundations', 'Navigation', 'Lists', 'Entry', 'Actions', 'Numbers'] },
-    },
   },
 };
 
