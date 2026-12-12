@@ -4,6 +4,7 @@ import type { StorybookConfig } from '@storybook/react-vite';
 // because the app's one starts the Cloudflare Worker, which a story never needs.
 const config: StorybookConfig = {
   stories: ['../design/src/**/*.stories.tsx'],
+  storySorts: [{ order: ['Foundations', 'Navigation', 'Lists', 'Entry', 'Actions', 'Numbers'] }],
   addons: ['@storybook/addon-docs'],
   framework: {
     name: '@storybook/react-vite',
