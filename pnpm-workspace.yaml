@@ -12,3 +12,12 @@ allowBuilds:
 overrides:
   'drizzle-kit>esbuild': ^0.28.1
   '@esbuild-kit/core-utils>esbuild': ^0.28.1
+
+# No version younger than 7 days (in minutes) is resolved, transitive ones included, the same
+# wait as Dependabot's cooldown. Strict, because the default falls back to the young version
+# and writes it into minimumReleaseAgeExclude on its own.
+minimumReleaseAge: 10080
+minimumReleaseAgeStrict: true
+# The owner publishes the @yamat47 packages, so their releases are not held back.
+minimumReleaseAgeExclude:
+  - '@yamat47/*'
