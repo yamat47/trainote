@@ -33,7 +33,7 @@
     "@block65/webcrypto-web-push": "^2.0.0",
     "drizzle-orm": "^0.45.4",
     "framework7-icons": "5.0.5",
-    "hono": "^4.13.23",
+    "hono": "^5.0.2",
     "jose": "^6.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
