@@ -7,8 +7,8 @@ interface __BaseEnv_Env {
 	ACCESS_AUD: "462b3c5e4250c32653c929bb5f47600eb544d6e11b0c1747ea66bbe0615ab294";
 	VAPID_PUBLIC_KEY: "BL6wJk6KFraF-5uHUz1I040RLzxyXp4QJWkyoO5-42-TQCMODP12waAI9BB1IkTVoqEU-Vkj39v0uHm1uzzeEJI";
 	VAPID_SUBJECT: "mailto:yamat47.thirddown@gmail.com";
-	STRUCTURE_MODEL: "claude-sonnet-5-5";
-	COACH_MODEL: "claude-opus-5-5";
+	STRUCTURE_MODEL: "claude-sonnet-5-6";
+	COACH_MODEL: "claude-opus-5-6";
 	ANTHROPIC_API_KEY: string;
 	VAPID_PRIVATE_KEY: string;
 }

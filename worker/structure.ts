@@ -115,6 +115,8 @@ export function structureWithClaude(fetch: typeof globalThis.fetch = globalThis.
 // The structured answer, or the reason there is none.
 function parsedOf<T>(response: { stop_reason: string | null; parsed_output: T | null }): T {
   if (response.stop_reason === 'refusal') throw new StructureError('refused');
+  // The model gave up on the schema, and what it left can still parse.
+  if (response.stop_reason === 'schema_enforcement_failed') throw new StructureError('unparsed');
   if (response.parsed_output === null) throw new StructureError('unparsed');
   return response.parsed_output;
 }

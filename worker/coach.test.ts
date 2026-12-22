@@ -84,7 +84,7 @@ const opening: Event = {
     id: 'msg_test',
     type: 'message',
     role: 'assistant',
-    model: 'claude-opus-5-5',
+    model: 'claude-opus-5-6',
     content: [],
     stop_reason: null,
     stop_sequence: null,
@@ -205,6 +205,7 @@ describe('coachWithClaude', () => {
     expect(sent).toHaveLength(2);
     expect(sent[0]).toMatchObject({
       model: env.COACH_MODEL,
+      output_config: { effort: 'medium' },
       system: [{ type: 'text', cache_control: { type: 'ephemeral' } }, { type: 'text' }],
       tools: [{ name: 'read_entries' }, { name: 'read_weights' }],
       messages: [{ role: 'user', content: '今週は？' }],

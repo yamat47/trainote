@@ -90,7 +90,7 @@
     - 落とすのは文字数で、新しい方から数えて 3 万字に収まる分だけ送る。残す先頭は自分の発言にそろえ、最後の発言は長くても必ず送る
     - 発言は 4000 字まで (メモの 2000 字と同じく、貼り付けた文書を止める上限)。スレッドの題は自分の最初の発言の 1 行目を 40 字で切ったもの。一覧の preview は Claude の最後の返答の 1 行目を 120 字で切ったもの。Weekly review は固定で「Weekly review」。Claude には付けさせない (呼び出しが 1 つ増えるため)。削除は v1 では作らない
     - `threads` に `kind` (chat / weekly-review) を持つ。Weekly review の入口と通知の `/coach/weekly-review` は、その日 (Asia/Tokyo) に作った Weekly review があればそれを開き、なければ新しく作る (日曜の通知を 2 度押しても 2 本にならない)。最初の発言は固定で「今週の行動と体重を読んで、できたこと、つまずき、来週の方針を 1 つにまとめて」
-  - モデルはチャットが `claude-opus-5-5`、構造化が `claude-sonnet-5-5`。どちらも環境変数で差し替えられるようにする (`wrangler.jsonc` の vars `COACH_MODEL` と `STRUCTURE_MODEL`)。チャットの max_tokens は thinking 込みで 16000
+  - モデルはチャットが `claude-opus-5-6` (effort medium)、構造化が `claude-sonnet-5-6` (effort low)。どちらも環境変数で差し替えられるようにする (`wrangler.jsonc` の vars `COACH_MODEL` と `STRUCTURE_MODEL`)。チャットの max_tokens は thinking 込みで 16000
   - 応答は SSE でストリーミングする。ツール実行中は「Reading your notes」をイベントで流す
     - イベントは `reading` (tool_use が始まるたび)、`text` (返答の断片)、`done` (保存した `assistant` の発言)、`error` (理由はログ用。画面の文言は 1 つ)。`text` を全部つなげたものがそのまま保存される。ツールの往復をはさんだ文はひとつ空行を挟む
     - 自分の発言は返答を求める前に保存する。返答に失敗したとき (API のエラー、refusal、max_tokens で切れた、何も言わなかった、オフライン) は最後の吹き出しの下に赤の 1 行「Could not reach your coach.」と Try again (answer をもう一度)。途中まで届いた返答は保存せず、画面からも消す
