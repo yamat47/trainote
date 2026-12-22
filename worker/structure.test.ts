@@ -11,7 +11,7 @@ const answer = (content: unknown[], stopReason = 'end_turn') =>
       id: 'msg_test',
       type: 'message',
       role: 'assistant',
-      model: 'claude-sonnet-5-5',
+      model: 'claude-sonnet-5-6',
       content,
       stop_reason: stopReason,
       stop_sequence: null,
@@ -93,6 +93,17 @@ describe('structureWithClaude', () => {
 
   it('throws when the answer carries no preview', async () => {
     const { fetch } = fakeFetch(() => answer([]));
+
+    await expect(structureWithClaude(fetch)(env, 'a note')).rejects.toMatchObject({
+      name: 'StructureError',
+      reason: 'unparsed',
+    });
+  });
+
+  it('throws when the model stops before its answer matches the schema', async () => {
+    const { fetch } = fakeFetch(() =>
+      answer([{ type: 'text', text: JSON.stringify(PREVIEW) }], 'schema_enforcement_failed'),
+    );
 
     await expect(structureWithClaude(fetch)(env, 'a note')).rejects.toMatchObject({
       name: 'StructureError',

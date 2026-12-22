@@ -175,6 +175,8 @@ export function coachWithClaude(fetch: typeof globalThis.fetch = globalThis.fetc
     const runner = client.beta.messages.toolRunner({
       model: env.COACH_MODEL,
       max_tokens: MAX_REPLY_TOKENS,
+      // Written out because the default differs between models, and COACH_MODEL can change.
+      output_config: { effort: 'medium' },
       // The breakpoint after the instructions caches them with the tools, for the next
       // round of this answer and for every answer after it; what follows changes.
       system: [
