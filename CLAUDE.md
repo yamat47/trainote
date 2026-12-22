@@ -12,4 +12,4 @@ Node, pnpm, wrangler and the tests run in the container from `compose.yaml`, nev
 
 ## Conventions
 
-Commit messages and pull requests are English Conventional Commits, written as `docs/requirements.md` says: no `Co-Authored-By`, session URL or "Generated with" line.
+Commit messages and pull requests are in English with no Conventional Commits prefix, written as `docs/requirements.md` says: no `Co-Authored-By`, session URL or "Generated with" line.
