@@ -1,4 +1,3 @@
-import type { PlatformProxy } from 'wrangler';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   CoachError,
@@ -12,7 +11,7 @@ import {
 } from './coach.ts';
 import { database } from './db/index.ts';
 import { weights } from './db/schema.ts';
-import { platform, userIdOf } from './test/platform.ts';
+import { platform, type Platform, userIdOf } from './test/platform.ts';
 
 const turn = (role: Turn['role'], content: string): Turn => ({ role, content });
 
@@ -153,7 +152,7 @@ function fakeFetch(answers: (() => Response)[]) {
 const WEEK = { from: '2026-10-26', to: '2026-11-01' };
 
 describe('coachWithClaude', () => {
-  let proxy: PlatformProxy<Env>;
+  let proxy: Platform;
   let env: Env;
   let consultation: Consultation;
 

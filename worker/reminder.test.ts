@@ -1,4 +1,3 @@
-import type { PlatformProxy } from 'wrangler';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { database, type Database } from './db/index.ts';
 import { entries, pushSubscriptions } from './db/schema.ts';
@@ -10,7 +9,7 @@ import {
   type Send,
   type Vapid,
 } from './reminder.ts';
-import { platform } from './test/platform.ts';
+import { platform, type Platform } from './test/platform.ts';
 import { findOrCreateUser } from './users.ts';
 
 // Thursday 2026-11-05 12:00 in Tokyo.
@@ -109,7 +108,7 @@ describe('weeklyReminder', () => {
 });
 
 describe('weekCounts', () => {
-  let proxy: PlatformProxy<Env>;
+  let proxy: Platform;
   let db: Database;
 
   beforeAll(async () => {
@@ -137,7 +136,7 @@ describe('weekCounts', () => {
 });
 
 describe('sendWeeklyReminder', () => {
-  let proxy: PlatformProxy<Env>;
+  let proxy: Platform;
   let db: Database;
   let vapid: Vapid;
 

@@ -1,6 +1,5 @@
-import type { PlatformProxy } from 'wrangler';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { appAs, clientAs, platform } from './test/platform.ts';
+import { appAs, clientAs, platform, type Platform } from './test/platform.ts';
 
 const keys = { p256dh: 'p256dh-one', auth: 'auth-one' };
 
@@ -15,7 +14,7 @@ const stored = (db: D1Database, ...endpoints: string[]) =>
 const param = (url: string) => ({ param: { endpoint: encodeURIComponent(url) } });
 
 describe('/api/push', () => {
-  let proxy: PlatformProxy<Env>;
+  let proxy: Platform;
 
   beforeAll(async () => {
     proxy = await platform();

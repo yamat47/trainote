@@ -1,10 +1,9 @@
 import { eq } from 'drizzle-orm';
-import type { PlatformProxy } from 'wrangler';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { CoachError, type Coach, type Consultation } from './coach.ts';
 import { database } from './db/index.ts';
 import { messages, threads } from './db/schema.ts';
-import { clientAs, platform, userIdOf } from './test/platform.ts';
+import { clientAs, platform, type Platform, userIdOf } from './test/platform.ts';
 import { WEEKLY_REVIEW_OPENING, type Conversation } from './threads.ts';
 
 type Frame = { event: string; data: unknown };
@@ -64,7 +63,7 @@ function heldCoach() {
 const idOf = ({ thread }: Conversation) => ({ param: { id: String(thread.id) } });
 
 describe('/api/threads', () => {
-  let proxy: PlatformProxy<Env>;
+  let proxy: Platform;
 
   beforeAll(async () => {
     proxy = await platform();

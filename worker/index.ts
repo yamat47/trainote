@@ -11,7 +11,7 @@ async function sundayReminder(env: Env) {
 
 export default {
   fetch: app.fetch,
-  // Sunday 20:00 in Tokyo; the schedule is in wrangler.jsonc.
+  // Sunday 20:00 in Tokyo; the schedule is in cloudflare.config.ts.
   scheduled(_controller, env, ctx) {
     ctx.waitUntil(sundayReminder(env));
   },
