@@ -1,4 +1,4 @@
-# Every Node, pnpm and wrangler command runs in the container from compose.yaml.
+# Every Node, pnpm and cf command runs in the container from compose.yaml.
 # Nothing here calls node on the host.
 
 COMPOSE := docker compose
@@ -14,7 +14,7 @@ else
 endif
 
 .PHONY: help build install dev down logs shell storybook storybook-dist lint typecheck test dist db-check \
-  tokens-check design-check project project-check check migrate-local db-generate typegen tokens scheduled whoami secret pnpm wrangler
+  tokens-check design-check project project-check check migrate-local db-generate typegen tokens scheduled whoami secret pnpm cf
 
 help: ## This list
 	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | sed -E 's/^([a-z-]+):.*## /\1\t/' | sort | column -t -s "$$(printf '\t')"
@@ -52,7 +52,7 @@ typecheck: ## tsc -b
 test: ## vitest
 	$(IN) pnpm test
 
-dist: ## Build the app into dist/
+dist: ## Build the app into .cloudflare/output/
 	$(IN) pnpm build
 
 db-check: ## The committed migrations match worker/db/schema.ts
@@ -78,7 +78,7 @@ migrate-local: ## Apply migrations/ to the local D1
 db-generate: ## Write a migration for the current schema
 	$(IN) pnpm db:generate
 
-typegen: ## Regenerate worker-configuration.d.ts from wrangler.jsonc
+typegen: ## Regenerate worker-configuration.d.ts from cloudflare.config.ts
 	$(IN) pnpm cf-typegen
 
 tokens: ## Regenerate design/src/tokens.css from design/system/tokens.json
@@ -89,14 +89,14 @@ scheduled: ## Fire the Sunday cron against the running dev server
 	@echo
 
 whoami: ## Which Cloudflare account the token in .env reaches
-	$(IN) pnpm exec wrangler whoami
+	$(IN) pnpm exec cf auth whoami
 
 secret: ## Store a Worker secret from stdin: make secret NAME=VAPID_PRIVATE_KEY < file
 	$(if $(NAME),,$(error NAME is required, as in: make secret NAME=VAPID_PRIVATE_KEY < file))
-	$(IN) pnpm exec wrangler secret put $(NAME)
+	$(IN) pnpm exec cf workers secrets update $(NAME) --worker trainote --type secret_text
 
 pnpm: ## Any pnpm command: make pnpm ARGS="add hono"
 	$(IN) pnpm $(ARGS)
 
-wrangler: ## Any wrangler command: make wrangler ARGS="d1 info trainote"
-	$(IN) pnpm exec wrangler $(ARGS)
+cf: ## Any cf command: make cf ARGS="d1 list"
+	$(IN) pnpm exec cf $(ARGS)

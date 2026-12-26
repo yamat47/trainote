@@ -1,14 +1,13 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import { eq } from 'drizzle-orm';
-import type { PlatformProxy } from 'wrangler';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { database } from './db/index.ts';
 import { weights } from './db/schema.ts';
-import { appAs, clientAs, platform, userIdOf } from './test/platform.ts';
+import { appAs, clientAs, platform, type Platform, userIdOf } from './test/platform.ts';
 import { addDays, tokyoDate } from './week.ts';
 
 describe('/api/weights', () => {
-  let proxy: PlatformProxy<Env>;
+  let proxy: Platform;
 
   beforeAll(async () => {
     proxy = await platform();

@@ -12,7 +12,7 @@
   "ignorePatterns": [
     "dist",
     "dist-storybook",
-    ".wrangler",
+    ".cloudflare",
     "design/system",
     "design/project",
     "design/screens",

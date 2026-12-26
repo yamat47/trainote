@@ -9,6 +9,6 @@ migrations
 pnpm-lock.yaml
 dist
 dist-storybook
-.wrangler
+.cloudflare
 # Installed by `gh skill install`; reformatting would make every `gh skill update` a noisy diff.
 .claude/skills

@@ -1,7 +1,6 @@
-import type { PlatformProxy } from 'wrangler';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { thisYear } from './profile-fields.ts';
-import { clientAs, platform } from './test/platform.ts';
+import { clientAs, platform, type Platform } from './test/platform.ts';
 
 // The profile before anything is set, as the page reads it.
 const EMPTY = {
@@ -21,7 +20,7 @@ const TRAINING = { trainingPlace: 'Gym', weeklySessions: 3, equipment: 'バー�
 const NOTES = { constraints: '膝が弱いので深いスクワットは避ける。' };
 
 describe('/api/profile', () => {
-  let proxy: PlatformProxy<Env>;
+  let proxy: Platform;
 
   beforeAll(async () => {
     proxy = await platform();

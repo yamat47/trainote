@@ -1,9 +1,8 @@
-import type { PlatformProxy } from 'wrangler';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { clientAs, platform } from './test/platform.ts';
+import { clientAs, platform, type Platform } from './test/platform.ts';
 
 describe('GET /api/me', () => {
-  let proxy: PlatformProxy<Env>;
+  let proxy: Platform;
 
   beforeAll(async () => {
     proxy = await platform();

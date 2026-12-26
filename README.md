@@ -8,13 +8,13 @@ Vite, React and TypeScript on one Cloudflare Worker that serves the app and a Ho
 
 ## Working on it
 
-The toolchain (Node 26, pnpm, wrangler, the tests) runs in a Docker container; the host needs git, gh and docker, nothing else. Every command goes through `make`, which reuses the dev server's container when it is running and starts a one-off one otherwise. `make help` lists the targets.
+The toolchain (Node 26, pnpm, the Cloudflare CLI `cf`, the tests) runs in a Docker container; the host needs git, gh and docker, nothing else. Every command goes through `make`, which reuses the dev server's container when it is running and starts a one-off one otherwise. `make help` lists the targets.
 
 ```sh
 make build          # the toolchain image; again after Dockerfile or the packageManager field changes
 make install        # pnpm install from the lockfile, into a volume
 make migrate-local  # applies migrations/ to the local D1
-make dev            # Vite with the Worker and a local D1 on http://localhost:5173; Access is faked from wrangler.jsonc
+make dev            # Vite with the Worker and a local D1 on http://localhost:5173; Access is faked from cloudflare.config.ts
 ```
 
 The container watches the source by polling, because colima's virtiofs mount passes no file change events; if your Docker runtime does pass them, drop `CHOKIDAR_USEPOLLING` from `compose.yaml`.
@@ -36,13 +36,13 @@ make check       # all of them, in that order
 
 `make storybook` serves the design system's components and tokens on http://localhost:6006 from its own container, beside the dev server or on its own; `docs/design.md` says how the design system is kept and published.
 
-Anything else: `make pnpm ARGS="add hono"` and `make wrangler ARGS="d1 info trainote"`.
+Anything else: `make pnpm ARGS="add hono"` and `make cf ARGS="d1 list"`.
 
-After changing `worker/db/schema.ts`, run `make db-generate` and commit the new file under `migrations/`. After changing bindings or vars in `wrangler.jsonc`, run `make typegen` and commit `worker-configuration.d.ts`. After changing the design tokens in `design/system/tokens.json`, run `make tokens` and commit `design/src/tokens.css`. After changing anything under `design/src/` or `design/system/`, run `make project` and commit `design/project/`, the files the design-system artifact is published from (`docs/design.md`). The home-screen icons under `public/icons/` are drawn by opening `scripts/icon.html` in Safari on a Mac and saving the three files it offers.
+After changing `worker/db/schema.ts`, run `make db-generate` and commit the new file under `migrations/`. The types of bindings, vars and secrets follow `cloudflare.config.ts` by themselves; after changing its `compatibilityDate` or updating `cf`, run `make typegen` and commit `worker-configuration.d.ts`, which holds the runtime types. After changing the design tokens in `design/system/tokens.json`, run `make tokens` and commit `design/src/tokens.css`. After changing anything under `design/src/` or `design/system/`, run `make project` and commit `design/project/`, the files the design-system artifact is published from (`docs/design.md`). The home-screen icons under `public/icons/` are drawn by opening `scripts/icon.html` in Safari on a Mac and saving the three files it offers.
 
-wrangler authenticates with the API token in `.env` (`CLOUDFLARE_API_TOKEN=...`, ignored by git; `docs/requirements.md` says which token). `make whoami` shows the account it reaches, and `make secret NAME=VAPID_PRIVATE_KEY < file` stores a Worker secret.
+cf authenticates with the API token in `.env` (`CLOUDFLARE_API_TOKEN=...`, ignored by git; `docs/requirements.md` says which token). `make whoami` shows the account it reaches, and `make secret NAME=VAPID_PRIVATE_KEY < file` stores a Worker secret.
 
-Reading a note into entries and answering in the Coach tab call the Claude API, so `.dev.vars` needs `ANTHROPIC_API_KEY=...` (ignored by git) before those work locally. The models are the `STRUCTURE_MODEL` and `COACH_MODEL` vars in `wrangler.jsonc`.
+Reading a note into entries and answering in the Coach tab call the Claude API, so `.dev.vars` needs `ANTHROPIC_API_KEY=...` (ignored by git) before those work locally. The models are the `STRUCTURE_MODEL` and `COACH_MODEL` vars in `cloudflare.config.ts`.
 
 The Sunday reminder runs from a cron trigger; `make scheduled` fires it against the dev server, and the Profile tab has a row that sends it to the signed-in owner's own subscriptions at once.
 

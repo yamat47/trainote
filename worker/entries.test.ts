@@ -1,10 +1,9 @@
 import { eq } from 'drizzle-orm';
-import type { PlatformProxy } from 'wrangler';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { database } from './db/index.ts';
 import { entries, workoutItems } from './db/schema.ts';
 import { StructureError, type DraftItem, type Reading, type Structure } from './structure.ts';
-import { appAs, clientAs, platform, userIdOf as idOf } from './test/platform.ts';
+import { appAs, clientAs, platform, type Platform, userIdOf as idOf } from './test/platform.ts';
 import { NOTE, PREVIEW } from './test/preview.ts';
 import { addDays, tokyoDate, weekDates } from './week.ts';
 
@@ -36,7 +35,7 @@ const storedItems = (d1: D1Database, entryId: number) =>
     .orderBy(workoutItems.position);
 
 describe('/api/entries', () => {
-  let proxy: PlatformProxy<Env>;
+  let proxy: Platform;
 
   beforeAll(async () => {
     proxy = await platform();

@@ -1,7 +1,8 @@
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { hc } from 'hono/client';
-import { getPlatformProxy, type PlatformProxy } from 'wrangler';
+import { Miniflare } from 'miniflare';
+import config from '../../cloudflare.config.ts';
 import { createApp, type AppType } from '../app.ts';
 import type { IdentityResolver } from '../auth/identity.ts';
 import type { Coach } from '../coach.ts';
@@ -11,14 +12,23 @@ import { findOrCreateUser } from '../users.ts';
 
 const root = path.resolve(import.meta.dirname, '..', '..');
 
-// A local D1 with the committed migrations applied, thrown away with the proxy.
-export async function platform(): Promise<PlatformProxy<Env>> {
-  const proxy = await getPlatformProxy<Env>({
-    configPath: path.join(root, 'wrangler.jsonc'),
-    persist: false,
+export type Platform = { env: Env; dispose: () => Promise<void> };
+
+// The bindings of cloudflare.config.ts with a local D1 and the committed migrations applied,
+// thrown away with the platform. The secrets have no value here; a test that needs one sets it.
+export async function platform(): Promise<Platform> {
+  const { name, compatibilityDate, env: bindings } = config.worker;
+  // Miniflare wants a Worker to run, though the tests only read its bindings.
+  const manifest = {
+    mainModule: 'index.js',
+    modules: { 'index.js': { type: 'esm' as const, contents: 'export default {};' } },
+  };
+  const miniflare = new Miniflare({
+    workers: [{ config: { name, compatibilityDate, env: bindings, manifest } }],
   });
-  await applyMigrations(proxy.env.DB);
-  return proxy;
+  const env = await miniflare.getBindings<Env>();
+  await applyMigrations(env.DB);
+  return { env, dispose: () => miniflare.dispose() };
 }
 
 // drizzle-kit writes one file per migration with this marker between statements.

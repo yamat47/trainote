@@ -40,7 +40,7 @@ export function pushRoutes() {
   return (
     new Hono<AppEnv>()
       .get('/vapid-public-key', (c) => {
-        // Widened from the literal that `wrangler types` writes for the var.
+        // Widened from the literal that cloudflare.config.ts gives the var.
         const vapidPublicKey: string = c.env.VAPID_PUBLIC_KEY;
         return c.json({ vapidPublicKey });
       })

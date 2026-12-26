@@ -1,7 +1,6 @@
-import type { PlatformProxy } from 'wrangler';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { StructureError, structureWithClaude } from './structure.ts';
-import { platform } from './test/platform.ts';
+import { platform, type Platform } from './test/platform.ts';
 import { NOTE, PREVIEW } from './test/preview.ts';
 
 // The shape of a Messages API answer, as far as the SDK's parser reads it.
@@ -35,7 +34,7 @@ function fakeFetch(response: () => Response) {
 }
 
 describe('structureWithClaude', () => {
-  let proxy: PlatformProxy<Env>;
+  let proxy: Platform;
   let env: Env;
 
   beforeAll(async () => {

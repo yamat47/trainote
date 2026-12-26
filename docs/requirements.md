@@ -11,7 +11,7 @@
 - 利用者は一人。ただし users テーブルは持つ
   - 認証は Cloudflare Access + Google。Zero Trust の Login methods は Google だけで、許可するメールは `yamat47.thirddown@gmail.com` の 1 件
     - Worker は Access が付けた identity (メール) で users に upsert する。ログイン画面もセッション管理も書かない
-    - ローカルでは wrangler の `access.dev` ブロックで identity を偽装する
+    - ローカルでは `cloudflare.config.ts` の `access.dev` で identity を偽装する
     - Access の検証は `ctx.access.getIdentity()` を第一候補にし、hostname ベースの Access アプリで取れなければ `CF_Authorization` の JWT を `https://yamat47.cloudflareaccess.com/cdn-cgi/access/certs` で検証する (AUD は後述の outputs)
     - Access アプリのセッションは 730h。Access が許す最長の 1 か月で、Google を通るのは月に 1 回になる (2026-11-02、infra-yamat47 #72)
       - ホーム画面の Web アプリは Cookie とストレージを Safari と分けて持つ ([WWDC23 What's new in web apps](https://developer.apple.com/videos/play/wwdc2023/10120/))。Safari で Google にログインしていても PWA には効かず、トークンが切れるたびに PWA の中で Google を通る。24h のころは毎日 1 回挟まった
@@ -37,7 +37,7 @@
         - 書き直した文は 1 件の行動として読む。Structured Outputs に entries の配列ではなく entry 1 つのスキーマを渡すので、件数はいつも 1。本文だけを直す方式にしないのは、それでは数値の誤りが直らず、推移の元が数値だから
         - 削除は 2 段階。Delete を押すとボタンが「Cancel」と赤の「Delete entry」に替わり、それを押して消す。モーダルは作らない (インライン作成と同じ考え)。どちらの列も先頭のボタンだけを左端に、残りを右端に置く (Actions の `split`)。Delete の場所に替わって来るのは Cancel なので、同じ場所を続けて 2 度押しても消えない。失敗はボタンの下に「Could not delete. Try again.」
         - API は `POST /api/entries/preview` に任意の `single: true` (返す形は同じで entries がちょうど 1 件)、`PUT /api/entries/:id` (DraftEntry 1 件で全置換。200 と保存した 1 件。items は消して入れ直し、全体を 1 つの batch で)、`DELETE /api/entries/:id` (204。他人の行と 2 回目は 404。items は外部キーの cascade で消える。D1 は既定で外部キーを強制する ([D1](https://developers.cloudflare.com/d1/sql-api/foreign-keys/)))。利用者が 1 人なので ETag と If-Match は使わない
-    - プレビューには Claude の一言 (1 文まで) を添える。構造化と同じ呼び出しの JSON に 1 項目足すだけなので往復は増えない。2026-11-01 に実測した。`claude-sonnet-5-5` の effort low で、メモ 5 件のプレビューが 1.5 から 2.6 秒 (dev サーバー起動後の初回だけ 4.2 秒。Vite の初回変換を含む)。3 秒に収まるので一言は残し、モデルは `wrangler.jsonc` の var `STRUCTURE_MODEL` で差し替えられるようにした
+    - プレビューには Claude の一言 (1 文まで) を添える。構造化と同じ呼び出しの JSON に 1 項目足すだけなので往復は増えない。2026-11-01 に実測した。`claude-sonnet-5-5` の effort low で、メモ 5 件のプレビューが 1.5 から 2.6 秒 (dev サーバー起動後の初回だけ 4.2 秒。Vite の初回変換を含む)。3 秒に収まるので一言は残し、モデルは `cloudflare.config.ts` の var `STRUCTURE_MODEL` で差し替えられるようにした
   - 原文が一次記録。構造化した行は推移を出すためのもので、原文から取れなければ無くてよい
   - 運動は頑張ったことの一種で、種目ごとの数値を持てる
     - テーブルは `entries` (日付、種別 win / slip、カテゴリ、本文) と `workout_items` (entry_id、種目名、重量 kg、回数、セット、時間 分、距離 km。数値はすべて任意)
@@ -66,7 +66,7 @@
 - 週に 1 回、「Weekly review」を定型の相談として用意する
   - Coach タブのスレッド一覧に入口を置く。押すと新しいスレッドができ、定型の最初の発言 (今週の行動と体重を読んで、できたこと、つまずき、来週の方針を 1 つにまとめて) が送られ、Claude の返答がそのまま流れる
   - 毎週日曜 20:00 JST にプッシュ通知 (「Time for your weekly review?」) で知らせる。通知を押すと上と同じことが起きる
-    - Web Push を使う。Worker の Cron Trigger (`triggers.crons` に UTC で `0 11 * * SUN`。Cloudflare の cron は曜日を 1 から 7 で数えるので 0 は通らない) が scheduled ハンドラで送る。購読は `push_subscriptions` (endpoint、p256dh、auth) に保存する。VAPID の秘密鍵は Worker の secret `VAPID_PRIVATE_KEY` (ローカルは `.dev.vars`)、公開鍵と subject は `wrangler.jsonc` の vars。鍵対は 1 組で、開発と本番で同じ
+    - Web Push を使う。Worker の Cron Trigger (`cloudflare.config.ts` の `triggers.scheduled` に UTC で `0 11 * * SUN`。Cloudflare の cron は曜日を 1 から 7 で数えるので 0 は通らない) が scheduled ハンドラで送る。購読は `push_subscriptions` (endpoint、p256dh、auth) に保存する。VAPID の秘密鍵は Worker の secret `VAPID_PRIVATE_KEY` (ローカルは `.dev.vars`)、公開鍵と subject は `cloudflare.config.ts` の vars。鍵対は 1 組で、開発と本番で同じ
       - 購読は endpoint を識別子にして `PUT` と `DELETE /api/push/subscriptions/:endpoint` で出し入れする。公開鍵は `GET /api/push/vapid-public-key`
       - 通知の本文は今週 (月曜から当日まで、Asia/Tokyo) の Win と Slip の数で「9 wins and 2 slips this week. Open to look back with your coach.」。1 件は単数形、片方が 0 でも「1 win and 0 slips」のまま、両方 0 なら後半の 1 文だけ。TTL は 6 時間。push サービスが 404 か 410 を返した購読は消す。`Topic` ヘッダは `weeklyreview` で、英数字だけにする。RFC 8030 §5.4 も [Apple の文書](https://developer.apple.com/documentation/usernotifications/sending-web-push-notifications-in-web-apps-and-browsers)も URL-safe Base64 の 32 文字以内 (`-` と `_` を含む) を許すが、web.push.apple.com は `weekly-review` と `weekly_review` に 400 `BadWebPushTopic` を返し、英数字だけの値は通した (2026-11-01、実機の購読で確認)。端末側の重複は payload の `tag` で畳む
       - `POST /api/push/test` が呼んだ人の購読にその場で同じ通知を送る。Profile の Notifications に「Send a reminder now」の行として置く。日曜を待たずに届くことを確かめるためで、通知の種類は増やさない
@@ -90,7 +90,7 @@
     - 落とすのは文字数で、新しい方から数えて 3 万字に収まる分だけ送る。残す先頭は自分の発言にそろえ、最後の発言は長くても必ず送る
     - 発言は 4000 字まで (メモの 2000 字と同じく、貼り付けた文書を止める上限)。スレッドの題は自分の最初の発言の 1 行目を 40 字で切ったもの。一覧の preview は Claude の最後の返答の 1 行目を 120 字で切ったもの。Weekly review は固定で「Weekly review」。Claude には付けさせない (呼び出しが 1 つ増えるため)。削除は v1 では作らない
     - `threads` に `kind` (chat / weekly-review) を持つ。Weekly review の入口と通知の `/coach/weekly-review` は、その日 (Asia/Tokyo) に作った Weekly review があればそれを開き、なければ新しく作る (日曜の通知を 2 度押しても 2 本にならない)。最初の発言は固定で「今週の行動と体重を読んで、できたこと、つまずき、来週の方針を 1 つにまとめて」
-  - モデルはチャットが `claude-opus-5-6` (effort medium)、構造化が `claude-sonnet-5-6` (effort low)。どちらも環境変数で差し替えられるようにする (`wrangler.jsonc` の vars `COACH_MODEL` と `STRUCTURE_MODEL`)。チャットの max_tokens は thinking 込みで 16000
+  - モデルはチャットが `claude-opus-5-6` (effort medium)、構造化が `claude-sonnet-5-6` (effort low)。どちらも環境変数で差し替えられるようにする (`cloudflare.config.ts` の vars `COACH_MODEL` と `STRUCTURE_MODEL`)。チャットの max_tokens は thinking 込みで 16000
   - 応答は SSE でストリーミングする。ツール実行中は「Reading your notes」をイベントで流す
     - イベントは `reading` (tool_use が始まるたび)、`text` (返答の断片)、`done` (保存した `assistant` の発言)、`error` (理由はログ用。画面の文言は 1 つ)。`text` を全部つなげたものがそのまま保存される。ツールの往復をはさんだ文はひとつ空行を挟む
     - 自分の発言は返答を求める前に保存する。返答に失敗したとき (API のエラー、refusal、max_tokens で切れた、何も言わなかった、オフライン) は最後の吹き出しの下に赤の 1 行「Could not reach your coach.」と Try again (answer をもう一度)。途中まで届いた返答は保存せず、画面からも消す
@@ -130,19 +130,20 @@
 ### 技術スタック
 
 - フロントは Vite + React + TypeScript
-- ホスティングは 1 Worker で SPA と API を配信する。`@cloudflare/vite-plugin`、`run_worker_first: ["/api/*"]`、`not_found_handling: "single-page-application"`
+- ホスティングは 1 Worker で SPA と API を配信する。`@cloudflare/vite-plugin`、`runWorkerFirst: ["/api/*"]`、`notFoundHandling: "single-page-application"`
   - API は Hono。`hono/client` でフロントと型を共有する
-  - Claude API は Anthropic TypeScript SDK を Worker から呼ぶ。API キーは Worker の secret (`wrangler secret put ANTHROPIC_API_KEY`)
-- DB は D1 + Drizzle。`drizzle-kit generate` で SQL を出し、`wrangler d1 migrations apply` で当てる
+  - Claude API は Anthropic TypeScript SDK を Worker から呼ぶ。API キーは Worker の secret (`make secret NAME=ANTHROPIC_API_KEY`)
+  - 設定は `cloudflare.config.ts`、CLI は `cf` (2026-12-26)。`@cloudflare/vite-plugin` 2 は `wrangler.jsonc` を読まず、wrangler は 2 の出力をデプロイできないので、wrangler は外した。Worker の secret は `bindings.secret()` で宣言する。デプロイは値を送らず、本番にある値を引き継ぐ
+- DB は D1 + Drizzle。`drizzle-kit generate` で SQL を出し、`cf d1 migrations apply` で当てる (データベースは ID で指す。`--local` を付けなければリモートに当たる)
   - テーブルは users、profiles、entries、workout_items、weights、threads、messages、push_subscriptions
 - デプロイは GitHub Actions。main への push で migrate してから deploy する。PR では lint、typecheck、test だけ。actions は SHA ピン (github-toolkit の github-actions-workflows スキルに従う)
 - ローカルは `vite dev` (Cloudflare プラグイン経由でローカル D1 つき)
-  - 開発のツールチェーン (Node、pnpm、wrangler、テスト) は Docker コンテナで動かし、ホストに置くのは git、gh、docker だけ。入口は `make` (`compose.yaml` と `Makefile`)。`node_modules` はコンテナ側の名前付きボリュームに持つ。workerd や oxlint のネイティブバイナリがプラットフォーム別で、ホストのものと混ぜられないため
+  - 開発のツールチェーン (Node、pnpm、cf、テスト) は Docker コンテナで動かし、ホストに置くのは git、gh、docker だけ。入口は `make` (`compose.yaml` と `Makefile`)。`node_modules` はコンテナ側の名前付きボリュームに持つ。workerd や oxlint のネイティブバイナリがプラットフォーム別で、ホストのものと混ぜられないため
     - colima の virtiofs マウントは inotify を通さないので、Vite はポーリングで変更を拾う (`CHOKIDAR_USEPOLLING`)
 - 日付は Asia/Tokyo 固定。Cron の時刻は UTC で書くので JST から引き直す。単位は kg、km、分
 - パッケージマネージャは pnpm。テストは vitest (API のツール関数と構造化の JSON スキーマが主な対象)
   - lint は oxlint。型を使う規則は tsgolint が TypeScript 7 の上で動かす。TypeScript 7 は typescript-eslint が読み込む compiler API を持たないので ESLint は使わない。整形は Prettier
-  - テストから D1 を使うときは wrangler の `getPlatformProxy` でローカル D1 を起こす。`@cloudflare/vitest-pool-workers` は vitest 4 までしか動かないため。vitest 5 で動くようになったら切り替える
+  - テストから D1 を使うときは Miniflare に `cloudflare.config.ts` のバインディングを渡してローカル D1 を起こす。wrangler の `getPlatformProxy` は `cloudflare.config.ts` を読まない。`@cloudflare/vitest-pool-workers` の後継 `@cloudflare/vitest-plugin` は vitest 5 で動くので、切り替えられるかを別に見る
   - Node は 26、pnpm は 12。依存は Dependabot で最新に追従する。公開から 7 日待ってから取り込む
 
 ## すでに用意されているもの
@@ -161,13 +162,13 @@
 
 - D1 データベース `trainote` (apac)。`prevent_destroy` つき
 - Access アプリ `trainote` (self_hosted、`trainote.yamat47.workers.dev`、セッション 730h。理由は「利用者と認証」) と、上記メール 1 件を allow するポリシー
-- Terraform の outputs は次の 3 つ。`wrangler.jsonc` と Worker のコードにそのまま書く。どれも secret ではない
+- Terraform の outputs は次の 3 つ。`cloudflare.config.ts` と Worker のコードにそのまま書く。どれも secret ではない
   - `trainote_d1_database_id` = `7f0a88bc-9c70-414e-84f8-0964400dab4b` (D1 バインディングの `database_id`)
   - `trainote_access_aud` = `462b3c5e4250c32653c929bb5f47600eb544d6e11b0c1747ea66bbe0615ab294` (Access の JWT を検証するときの audience)
   - `trainote_access_team_domain` = `yamat47.cloudflareaccess.com` (同じく issuer と証明書の取得先)
 - Zero Trust の Google ログイン方法は手で登録済み。IdP の id は `0a257bc8-2462-4567-b5c6-0943cb816183` (ダッシュボードの編集画面 URL の末尾)。Access アプリは `allowed_idps` にこの 1 件だけを持ち、ログイン画面を飛ばして Google に直行する
 - Worker 名は `trainote`。workers.dev のサブドメインは `yamat47.workers.dev`。Zero Trust のチームドメインは `yamat47.cloudflareaccess.com`
-- 手元のコンテナの wrangler が使う API トークン `trainote local wrangler`。ダッシュボードで手で作成。権限はデプロイ用と同じテンプレート「Edit Cloudflare Workers」に D1 Edit を足したもので、アカウントは yamat47 のみ。値はこの Mac のリポジトリ直下の `.env` にだけ `CLOUDFLARE_API_TOKEN` として置いてある (git 管理外)。別の機械で使うときは同じ要領でもう 1 つ作る。`make whoami` で確かめられる
+- 手元のコンテナの cf が使う API トークン `trainote local wrangler`。ダッシュボードで手で作成。権限はデプロイ用と同じテンプレート「Edit Cloudflare Workers」に D1 Edit を足したもので、アカウントは yamat47 のみ。値はこの Mac のリポジトリ直下の `.env` にだけ `CLOUDFLARE_API_TOKEN` として置いてある (git 管理外)。別の機械で使うときは同じ要領でもう 1 つ作る。`make whoami` で確かめられる
 
 ### デザイン (claude.ai の Design System アーティファクト)
 
