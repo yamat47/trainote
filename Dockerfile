@@ -1,7 +1,7 @@
 # The development toolchain: Node, pnpm and git. node_modules comes from the compose
 # volume and the source is bind-mounted at /workspace by compose.yaml, so nothing is
 # copied in.
-FROM node:26-bookworm-slim@sha256:5df79989ed685e09f0a98019db4cebfb22fb9df1a53c0161664a011f7ff6b0f1
+FROM node:26-bookworm-slim@sha256:91800df00693b328158b9ed5ed77eb28d63afdba500fed37789eed57dc17e214
 
 # git: `pnpm db:check` reads `git status` to tell whether the migrations changed.
 # The bind mount shows up with another owner than the user git runs as, which git
